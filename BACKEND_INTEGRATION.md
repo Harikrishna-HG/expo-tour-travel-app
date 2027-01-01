@@ -186,17 +186,12 @@ const brazilDestinations = await fetchDestinationsByContinent("South America");
 
 ## Security
 
-### Development (Current)
-
-```javascript
-allow read, write: if true;  // Anyone can access
-```
-
-### Production (Recommended)
+The app only reads data, so clients never need write access. Edit data from the
+Firebase Console, which is not limited by these rules.
 
 ```javascript
 allow read: if true;  // Anyone can read
-allow write: if request.auth != null;  // Only authenticated users can write
+allow write: if false;
 ```
 
 ## Cost Estimates (Free Tier)
@@ -240,7 +235,7 @@ For a typical travel app with 1000 daily users:
 
 ### "Permission denied" errors
 
-- Update Firestore Security Rules to test mode
+- Make sure the Firestore Security Rules allow reading the three collections
 - Rules tab in Firestore Database
 
 ### Data not updating

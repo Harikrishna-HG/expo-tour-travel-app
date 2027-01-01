@@ -19,26 +19,13 @@
 
 1. In Firebase Console, go to **Build > Firestore Database**
 2. Click "Create database"
-3. Choose **Start in test mode** (for development)
+3. Choose **Start in production mode**
 4. Select your preferred region
 5. Click "Enable"
 
-## Step 4: Set Up Firestore Security Rules (Optional for Development)
+## Step 4: Set Up Firestore Security Rules
 
-In the Firestore Rules tab, use these rules for development:
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;  // WARNING: Only for development!
-    }
-  }
-}
-```
-
-**⚠️ Important:** Update these rules for production!
+In the Firestore Rules tab, use the rules from [Production Security Rules](#production-security-rules) below. The app only reads data, and the Firebase Console is not limited by these rules, so no client needs write access.
 
 ## Step 5: Add Sample Data to Firestore
 
@@ -238,7 +225,7 @@ const firebaseConfig = {
 ### "Permission denied" errors
 
 - Check Firestore Security Rules
-- Make sure you're in test mode for development
+- Make sure the rules allow reading `destinations`, `tours` and `itineraries`
 
 ### "Firebase not initialized"
 
@@ -253,7 +240,7 @@ const firebaseConfig = {
 
 ## Production Security Rules
 
-Before deploying to production, update Firestore rules:
+Use these Firestore rules in every environment:
 
 ```
 rules_version = '2';
@@ -261,15 +248,15 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /destinations/{destination} {
       allow read: if true;
-      allow write: if request.auth != null;  // Only authenticated users
+      allow write: if false;  // Edit data from the Firebase Console
     }
     match /tours/{tour} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if false;
     }
     match /itineraries/{itinerary} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if false;
     }
   }
 }
